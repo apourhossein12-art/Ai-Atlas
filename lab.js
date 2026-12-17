@@ -3,7 +3,7 @@ const d=document,ag=d.getElementById('ag');if(!ag)return;
 d.head.insertAdjacentHTML('beforeend',`<style>
 body::before,body::after{content:"";position:fixed;top:0;bottom:0;width:2px;z-index:2147483647;pointer-events:none;background:linear-gradient(transparent,#9fd3ff 25%,#4f8cff 75%,transparent);box-shadow:0 0 12px 1px rgba(110,180,255,.55)}
 body::before{left:0}body::after{right:0}
-#ag .ex{overflow:auto}#ag .ex>*{flex:none}#ag .ex textarea{min-height:110px}#ag .ex pre{white-space:pre-wrap;background:#16213a;padding:10px;border-radius:8px}
+#ag .ex{overflow:auto}#ag .ex>*{flex:none}#ag .ex textarea{min-height:220px;direction:ltr;text-align:left;font:13px/1.6 ui-monospace,Menlo,monospace}#ag select{-webkit-appearance:none;appearance:none;font:inherit;background:#16213a;color:#e8f1ff;border:1px solid #33476b;border-radius:8px;padding:10px}#ag input[type=file]::file-selector-button{font:inherit;background:#24365c;color:#e8f1ff;border:0;border-radius:6px;padding:6px 10px}#ag .ex pre:empty{display:none}#ag .ex pre{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;text-align:start;unicode-bidi:plaintext;margin:0;white-space:pre-wrap;background:#16213a;padding:10px;border-radius:8px}
 </style>`);
 const nav=ag.querySelector('nav'),panel=ag.querySelector('.p');
 nav.insertAdjacentHTML('afterbegin','<button class="xt">🧪 آزمایش</button>');
@@ -18,8 +18,8 @@ panel.insertAdjacentHTML('beforeend',`<div class="v ex" data-v="exp">
 <button class="rep">⬇ دانلود گزارش کامل</button></div>`);
 const $=s=>ag.querySelector('.ex '+s);
 ag.querySelector('.xt').onclick=()=>ag.querySelectorAll('.v').forEach(v=>v.classList.toggle('on',v.dataset.v==='exp'));
-$('.src').value=`// ورودی: X و y آموزش. خروجی: تابع پیش‌بینی برای یک سطر
-// ابزار: ridge(X,y,lambda) و rng() و cls (آیا دسته‌بندی است)
+$('.src').value=`// fit(X, y) returns predict(x)
+// helpers: ridge(X, y, lambda), rng(), cls
 function fit(X, y) {
   const W = Array.from({length: 40}, () => X[0].map(() => (rng() - .5) * 2));
   const phi = x => x.concat(W.map((w, i) => Math.cos(w.reduce((s, v, j) => s + v * x[j], i))));
@@ -61,7 +61,7 @@ $('.go2').onclick=async()=>{const kind=$('.kind').value,f=$('.file').files[0];le
 if(f){dn=f.name;rows=(await f.text()).trim().split(/\r?\n/).map(l=>l.split(/[,;\t]/).map(v=>v.trim()===''?NaN:+v)).filter(r=>r.every(Number.isFinite));if(!rows.length||rows.some(r=>r.length!==rows[0].length))return $('.out').textContent='❌ CSV نامعتبر'}
 const url=URL.createObjectURL(new Blob(['('+work+')()'])),w=new Worker(url),src=$('.src').value,idea=$('.idea').value,plan=$('.plan').textContent;
 $('.go2').disabled=true;$('.out').textContent='در حال اجرا…';last='';
-const done=t=>{clearTimeout(tm);w.terminate();URL.revokeObjectURL(url);$('.go2').disabled=false;$('.out').textContent=t};
+const done=t=>{clearTimeout(tm);w.terminate();URL.revokeObjectURL(url);$('.go2').disabled=false;$('.out').textContent=t.replace(/-?\d+\.\d+( ± \d+\.\d+)?/g,'\u2066$&\u2069');$('.out').scrollIntoView({behavior:'smooth'})};
 const tm=setTimeout(()=>done('❌ بیش از ۶۰ ثانیه طول کشید'),60000);
 w.onmessage=e=>{done(e.data.text);if(!e.data.fail)last=`# گزارش آزمایش\n\n## ایده\n${idea}\n\n## طرح\n${plan}\n\n## روش\nداده: ${dn} (${rows.length} سطر، نادیده گرفتن سطرهای غیرعددی). ${kind==='ts'?'۸ تأخیر، ۵ برش زمانی با پنجرهٔ گسترشی.':'۱۰ تقسیم تصادفی ۷۰/۳۰ با بذر ثابت.'} استانداردسازی فقط با دادهٔ آموزش.\n\n## نتایج\n${e.data.text}\n\n## کد\n\`\`\`js\n${src}\n\`\`\`\n`};
 w.postMessage({rows,kind,src})};
