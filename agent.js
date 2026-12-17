@@ -5,7 +5,8 @@ const d=document,box=d.createElement('div');box.id='ag';box.dir='rtl';
 box.innerHTML=`<style>
 #ag{position:fixed;z-index:2147483000;font:14px Vazirmatn,sans-serif;color:#e8f1ff}
 #ag *{box-sizing:border-box}
-#ag .fab{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));background:#2563eb;border:0;color:#fff;border-radius:30px;padding:12px 18px}
+#ag .fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:16px;color:#9fd3ff;background:linear-gradient(145deg,rgba(40,56,82,.75),rgba(8,12,20,.85));border:1px solid rgba(159,211,255,.28);box-shadow:inset 1px 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body:has(.atlas-drawer-backdrop) #ag .fab{display:none}
 #ag .p{position:fixed;inset:0;background:#0b1220;display:none;flex-direction:column;padding:10px;gap:8px;padding-top:calc(10px + env(safe-area-inset-top))}
 #ag .p.on{display:flex}
 #ag nav{display:flex;gap:6px;flex-wrap:wrap}
@@ -17,7 +18,7 @@ box.innerHTML=`<style>
 #ag textarea{flex:1;direction:ltr;font-family:monospace}
 #ag iframe{flex:1;background:#fff;border:0;border-radius:8px}
 </style>
-<button class="fab">🤖 دستیار</button>
+<button class="fab" aria-label="دستیار"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 3l1.8 5.4a3 3 0 0 0 1.9 1.9L20 12l-5.3 1.7a3 3 0 0 0-1.9 1.9L11 21l-1.8-5.4a3 3 0 0 0-1.9-1.9L2 12l5.3-1.7a3 3 0 0 0 1.9-1.9z"/><path d="M19 3v4M17 5h4"/></svg></button>
 <div class="p">
 <nav><button data-t="chat">گفتگو</button><button data-t="code">کد</button><button data-t="test">تست</button><button data-t="set">تنظیمات</button><button data-t="x">✕</button></nav>
 <div class="v on" data-v="chat"><div class="log"></div><input class="q" placeholder="ایده یا دستور… (راهنما)"><button class="go">ارسال</button></div>
@@ -28,7 +29,7 @@ box.innerHTML=`<style>
 d.body.appendChild(box);
 const $=s=>box.querySelector(s),log=$('.log'),code=$('textarea'),frame=$('iframe'),err=$('.err');
 const tab=t=>box.querySelectorAll('.v').forEach(v=>v.classList.toggle('on',v.dataset.v===t));
-const say=(t,me)=>{const e=d.createElement('div');e.textContent=(me?'👤 ':'🤖 ')+t;log.appendChild(e);log.scrollTop=1e9;return e};
+const say=(t,me)=>{const e=d.createElement('div');e.textContent=(me?'شما: ':'')+t;log.appendChild(e);log.scrollTop=1e9;return e};
 const cfg=store('ag_cfg')||{};
 $('.cl').checked=!!cfg.cl;['url','model','key'].forEach(k=>$('.'+k).value=cfg[k]||'');
 $('.cl').onchange=e=>{if(e.target.checked&&!$('.model').value)$('.model').value='claude-sonnet-5-5'};
@@ -60,7 +61,7 @@ async function handle(q){
  if(q.startsWith('ایده')){const l=store('ag_ideas')||[];const t=q.replace(/^ایده\s*:?/,'').trim();if(t){l.push(t);store('ag_ideas',l)}return say('ایده‌ها:\n'+l.map((x,i)=>i+1+'. '+x).join('\n'))}
  if(!cfg.key){if(q.startsWith('بساز')){code.value=template(q.replace(/^بساز\s*:?/,'').trim()||'نمونه');store('ag_code',code.value);say('بدون کلید API فقط یک قالب سادهٔ فهرست می‌سازم.');return run()}return say('برای پاسخ هوشمند، کلید API را در تنظیمات وارد کنید. «راهنما» دستورهای آفلاین را نشان می‌دهد.')}
  const w=say('در حال فکر کردن…');
- try{const out=await ask(q),m=out.match(/```html\s*([\s\S]*?)```/);w.textContent='🤖 '+(m?out.replace(m[0],'[کد در تب «کد»]'):out);if(m){code.value=m[1];store('ag_code',code.value);run()}}
+ try{const out=await ask(q),m=out.match(/```html\s*([\s\S]*?)```/);w.textContent=(m?out.replace(m[0],'[کد در تب «کد»]'):out);if(m){code.value=m[1];store('ag_code',code.value);run()}}
  catch(e){w.textContent='❌ خطا: '+e.message}}
 const send=()=>{const q=$('.q').value.trim();if(q){$('.q').value='';handle(q)}};
 $('.go').onclick=send;$('.q').onkeydown=e=>{if(e.key==='Enter')send()};
